@@ -17,6 +17,11 @@
 ACTION=="remove", GOTO="persistent_alsa_end"
 SUBSYSTEM!="sound", GOTO="persistent_alsa_end"
 ENV{MAJOR}=="", GOTO="persistent_alsa_end"
+# snd-ctl reads a control device's card information. Run it on the
+# control device alone: it used to open every node of the card, PCMs
+# included, and the Nexus 5's 3.4 kernel oopsed in snd_pcm_drop() when
+# closing a PCM that had been opened this way.
+KERNEL!="controlC[0-9]*", GOTO="persistent_alsa_end"
 
 IMPORT{program}="/usr/sbin/snd-ctl $devnode"
 
